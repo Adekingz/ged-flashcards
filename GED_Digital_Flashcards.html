@@ -1,0 +1,995 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GED Study Flashcards - 200+ Cards</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            min-height: 100vh;
+            color: #fff;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        header {
+            text-align: center;
+            padding: 20px 0;
+        }
+
+        header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            background: linear-gradient(90deg, #00d4ff, #7c3aed);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        header p {
+            color: #a0aec0;
+            font-size: 1.1rem;
+        }
+
+        .stats-bar {
+            display: flex;
+            justify-content: center;
+            gap: 30px;
+            margin: 20px 0;
+            flex-wrap: wrap;
+        }
+
+        .stat {
+            background: rgba(255,255,255,0.1);
+            padding: 15px 25px;
+            border-radius: 12px;
+            text-align: center;
+        }
+
+        .stat-number {
+            font-size: 1.8rem;
+            font-weight: bold;
+            color: #00d4ff;
+        }
+
+        .stat-label {
+            font-size: 0.85rem;
+            color: #a0aec0;
+        }
+
+        .subject-tabs {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            margin: 25px 0;
+            flex-wrap: wrap;
+        }
+
+        .tab {
+            padding: 12px 20px;
+            border: none;
+            border-radius: 25px;
+            cursor: pointer;
+            font-size: 0.95rem;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            background: rgba(255,255,255,0.1);
+            color: #fff;
+        }
+
+        .tab:hover {
+            background: rgba(255,255,255,0.2);
+            transform: translateY(-2px);
+        }
+
+        .tab.active {
+            background: linear-gradient(90deg, #00d4ff, #7c3aed);
+            color: #fff;
+        }
+
+        .tab.rla { border-left: 4px solid #f59e0b; }
+        .tab.math { border-left: 4px solid #10b981; }
+        .tab.science { border-left: 4px solid #3b82f6; }
+        .tab.social { border-left: 4px solid #ef4444; }
+
+        .topic-filter {
+            display: flex;
+            justify-content: center;
+            gap: 8px;
+            margin: 15px 0;
+            flex-wrap: wrap;
+        }
+
+        .topic-btn {
+            padding: 8px 16px;
+            border: 1px solid rgba(255,255,255,0.2);
+            border-radius: 20px;
+            cursor: pointer;
+            font-size: 0.85rem;
+            transition: all 0.3s ease;
+            background: transparent;
+            color: #a0aec0;
+        }
+
+        .topic-btn:hover, .topic-btn.active {
+            background: rgba(255,255,255,0.15);
+            color: #fff;
+            border-color: #00d4ff;
+        }
+
+        .flashcard-container {
+            perspective: 1000px;
+            margin: 30px auto;
+            max-width: 700px;
+        }
+
+        .flashcard {
+            position: relative;
+            width: 100%;
+            min-height: 350px;
+            cursor: pointer;
+            transform-style: preserve-3d;
+            transition: transform 0.6s ease;
+        }
+
+        .flashcard.flipped {
+            transform: rotateY(180deg);
+        }
+
+        .card-face {
+            position: absolute;
+            width: 100%;
+            min-height: 350px;
+            backface-visibility: hidden;
+            border-radius: 20px;
+            padding: 40px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+        }
+
+        .card-front {
+            background: linear-gradient(145deg, #2d3748, #1a202c);
+            border: 2px solid rgba(255,255,255,0.1);
+        }
+
+        .card-back {
+            background: linear-gradient(145deg, #1e3a5f, #0d2137);
+            border: 2px solid #00d4ff;
+            transform: rotateY(180deg);
+        }
+
+        .card-category {
+            position: absolute;
+            top: 15px;
+            left: 20px;
+            font-size: 0.75rem;
+            padding: 5px 12px;
+            border-radius: 15px;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+
+        .card-category.rla { background: #f59e0b; color: #000; }
+        .card-category.math { background: #10b981; color: #000; }
+        .card-category.science { background: #3b82f6; color: #fff; }
+        .card-category.social { background: #ef4444; color: #fff; }
+
+        .card-number {
+            position: absolute;
+            top: 15px;
+            right: 20px;
+            font-size: 0.85rem;
+            color: #a0aec0;
+        }
+
+        .card-question {
+            font-size: 1.4rem;
+            line-height: 1.6;
+            color: #fff;
+            margin: 20px 0;
+        }
+
+        .card-answer {
+            font-size: 1.3rem;
+            line-height: 1.6;
+            color: #00d4ff;
+        }
+
+        .card-explanation {
+            margin-top: 20px;
+            font-size: 1rem;
+            color: #a0aec0;
+            line-height: 1.5;
+        }
+
+        .card-hint {
+            position: absolute;
+            bottom: 15px;
+            font-size: 0.85rem;
+            color: #a0aec0;
+        }
+
+        .navigation {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 20px;
+            margin: 30px 0;
+            flex-wrap: wrap;
+        }
+
+        .nav-btn {
+            padding: 15px 30px;
+            border: none;
+            border-radius: 12px;
+            cursor: pointer;
+            font-size: 1rem;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            background: rgba(255,255,255,0.1);
+            color: #fff;
+        }
+
+        .nav-btn:hover:not(:disabled) {
+            background: rgba(255,255,255,0.2);
+            transform: translateY(-2px);
+        }
+
+        .nav-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .nav-btn.primary {
+            background: linear-gradient(90deg, #00d4ff, #7c3aed);
+        }
+
+        .progress-section {
+            margin: 30px 0;
+        }
+
+        .progress-bar {
+            height: 8px;
+            background: rgba(255,255,255,0.1);
+            border-radius: 10px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #00d4ff, #7c3aed);
+            border-radius: 10px;
+            transition: width 0.3s ease;
+        }
+
+        .progress-text {
+            text-align: center;
+            margin-top: 10px;
+            color: #a0aec0;
+        }
+
+        .action-buttons {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin: 20px 0;
+            flex-wrap: wrap;
+        }
+
+        .action-btn {
+            padding: 12px 24px;
+            border: 2px solid;
+            border-radius: 10px;
+            cursor: pointer;
+            font-size: 0.95rem;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            background: transparent;
+        }
+
+        .action-btn.know {
+            border-color: #10b981;
+            color: #10b981;
+        }
+
+        .action-btn.know:hover {
+            background: #10b981;
+            color: #000;
+        }
+
+        .action-btn.review {
+            border-color: #f59e0b;
+            color: #f59e0b;
+        }
+
+        .action-btn.review:hover {
+            background: #f59e0b;
+            color: #000;
+        }
+
+        .action-btn.skip {
+            border-color: #a0aec0;
+            color: #a0aec0;
+        }
+
+        .action-btn.skip:hover {
+            background: #a0aec0;
+            color: #000;
+        }
+
+        .mode-toggle {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin: 20px 0;
+        }
+
+        .mode-btn {
+            padding: 10px 20px;
+            border: 1px solid rgba(255,255,255,0.2);
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            transition: all 0.3s ease;
+            background: transparent;
+            color: #a0aec0;
+        }
+
+        .mode-btn.active {
+            background: rgba(0,212,255,0.2);
+            border-color: #00d4ff;
+            color: #00d4ff;
+        }
+
+        .search-box {
+            max-width: 400px;
+            margin: 20px auto;
+            position: relative;
+        }
+
+        .search-box input {
+            width: 100%;
+            padding: 15px 20px;
+            border: 2px solid rgba(255,255,255,0.1);
+            border-radius: 12px;
+            background: rgba(255,255,255,0.05);
+            color: #fff;
+            font-size: 1rem;
+        }
+
+        .search-box input::placeholder {
+            color: #a0aec0;
+        }
+
+        .search-box input:focus {
+            outline: none;
+            border-color: #00d4ff;
+        }
+
+        footer {
+            text-align: center;
+            padding: 30px;
+            color: #a0aec0;
+            font-size: 0.9rem;
+        }
+
+        @media (max-width: 600px) {
+            header h1 {
+                font-size: 1.8rem;
+            }
+
+            .card-face {
+                padding: 25px;
+                min-height: 300px;
+            }
+
+            .card-question, .card-answer {
+                font-size: 1.1rem;
+            }
+
+            .stats-bar {
+                gap: 15px;
+            }
+
+            .stat {
+                padding: 10px 15px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>📚 GED Study Flashcards</h1>
+            <p>Master all four subjects with 200+ comprehensive flashcards</p>
+        </header>
+
+        <div class="stats-bar">
+            <div class="stat">
+                <div class="stat-number" id="totalCards">220</div>
+                <div class="stat-label">Total Cards</div>
+            </div>
+            <div class="stat">
+                <div class="stat-number" id="knownCards">0</div>
+                <div class="stat-label">Mastered</div>
+            </div>
+            <div class="stat">
+                <div class="stat-number" id="reviewCards">0</div>
+                <div class="stat-label">To Review</div>
+            </div>
+            <div class="stat">
+                <div class="stat-number" id="remainingCards">220</div>
+                <div class="stat-label">Remaining</div>
+            </div>
+        </div>
+
+        <div class="search-box">
+            <input type="text" id="searchInput" placeholder="🔍 Search flashcards..." onkeyup="searchCards()">
+        </div>
+
+        <div class="subject-tabs">
+            <button class="tab active" onclick="filterBySubject('all')">All Subjects</button>
+            <button class="tab rla" onclick="filterBySubject('rla')">📖 RLA (55)</button>
+            <button class="tab math" onclick="filterBySubject('math')">🔢 Math (60)</button>
+            <button class="tab science" onclick="filterBySubject('science')">🔬 Science (55)</button>
+            <button class="tab social" onclick="filterBySubject('social')">🌍 Social Studies (50)</button>
+        </div>
+
+        <div class="topic-filter" id="topicFilter"></div>
+
+        <div class="mode-toggle">
+            <button class="mode-btn active" onclick="setMode('study')">📖 Study Mode</button>
+            <button class="mode-btn" onclick="setMode('quiz')">❓ Quiz Mode</button>
+            <button class="mode-btn" onclick="setMode('shuffle')">🔀 Shuffle</button>
+        </div>
+
+        <div class="flashcard-container">
+            <div class="flashcard" id="flashcard" onclick="flipCard()">
+                <div class="card-face card-front">
+                    <span class="card-category" id="cardCategory">SUBJECT</span>
+                    <span class="card-number" id="cardNumber">1/220</span>
+                    <div class="card-question" id="cardQuestion">Loading...</div>
+                    <div class="card-hint">Click to reveal answer</div>
+                </div>
+                <div class="card-face card-back">
+                    <span class="card-category" id="cardCategoryBack">SUBJECT</span>
+                    <span class="card-number" id="cardNumberBack">1/220</span>
+                    <div class="card-answer" id="cardAnswer">Answer</div>
+                    <div class="card-explanation" id="cardExplanation">Explanation</div>
+                    <div class="card-hint">Click to see question</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="action-buttons">
+            <button class="action-btn know" onclick="markCard('known')">✓ Got It!</button>
+            <button class="action-btn review" onclick="markCard('review')">↻ Review Later</button>
+            <button class="action-btn skip" onclick="nextCard()">→ Skip</button>
+        </div>
+
+        <div class="navigation">
+            <button class="nav-btn" onclick="previousCard()">← Previous</button>
+            <button class="nav-btn primary" onclick="flipCard()">Flip Card</button>
+            <button class="nav-btn" onclick="nextCard()">Next →</button>
+        </div>
+
+        <div class="progress-section">
+            <div class="progress-bar">
+                <div class="progress-fill" id="progressFill" style="width: 0%"></div>
+            </div>
+            <div class="progress-text" id="progressText">Card 1 of 220</div>
+        </div>
+
+        <footer>
+            <p>💡 Tip: Use keyboard shortcuts - Space to flip, Arrow keys to navigate</p>
+            <p>GED Study Flashcards - Your path to success!</p>
+        </footer>
+    </div>
+
+    <script>
+        // Complete flashcard database - 220 cards
+        const flashcards = [
+            // ==================== RLA - READING (20 cards) ====================
+            { id: 1, subject: "rla", topic: "Reading", question: "What is the MAIN IDEA of a passage?", answer: "The central point or message the author wants to convey", explanation: "The main idea is what the entire passage is about. Supporting details explain or prove the main idea." },
+            { id: 2, subject: "rla", topic: "Reading", question: "What is an INFERENCE?", answer: "A conclusion drawn from evidence and reasoning, not directly stated", explanation: "Readers 'read between the lines' using clues from the text combined with prior knowledge." },
+            { id: 3, subject: "rla", topic: "Reading", question: "What is the AUTHOR'S PURPOSE?", answer: "The reason why the author wrote the text (inform, persuade, entertain)", explanation: "PIE: Persuade (convince), Inform (teach), Entertain (amuse)" },
+            { id: 4, subject: "rla", topic: "Reading", question: "What is TONE in writing?", answer: "The author's attitude toward the subject or audience", explanation: "Tone can be formal, informal, serious, humorous, critical, sympathetic, etc." },
+            { id: 5, subject: "rla", topic: "Reading", question: "What is a THEME?", answer: "The underlying message or life lesson in a literary work", explanation: "Themes are universal ideas like love, courage, justice, or growing up." },
+            { id: 6, subject: "rla", topic: "Reading", question: "What is CONTEXT CLUES?", answer: "Hints in the surrounding text that help define unknown words", explanation: "Types include: definition, synonym, antonym, example, and inference clues." },
+            { id: 7, subject: "rla", topic: "Reading", question: "What is POINT OF VIEW?", answer: "The perspective from which a story is told", explanation: "First person (I/we), Second person (you), Third person (he/she/they)" },
+            { id: 8, subject: "rla", topic: "Reading", question: "What is a SIMILE?", answer: "A comparison using 'like' or 'as'", explanation: "Example: 'Her smile was like sunshine' compares a smile to sunshine." },
+            { id: 9, subject: "rla", topic: "Reading", question: "What is a METAPHOR?", answer: "A direct comparison without using 'like' or 'as'", explanation: "Example: 'Life is a journey' directly equates life with a journey." },
+            { id: 10, subject: "rla", topic: "Reading", question: "What is PERSONIFICATION?", answer: "Giving human qualities to non-human things", explanation: "Example: 'The wind whispered through the trees' gives wind human ability to whisper." },
+            { id: 11, subject: "rla", topic: "Reading", question: "What is FORESHADOWING?", answer: "Hints or clues about events that will happen later in the story", explanation: "Creates suspense and prepares readers for future plot developments." },
+            { id: 12, subject: "rla", topic: "Reading", question: "What is CHARACTERIZATION?", answer: "How an author reveals a character's personality", explanation: "Direct (author tells) or Indirect (shown through actions, speech, thoughts)." },
+            { id: 13, subject: "rla", topic: "Reading", question: "What is the difference between FACT and OPINION?", answer: "Facts can be proven; opinions are personal beliefs or judgments", explanation: "Fact: 'Water freezes at 32°F.' Opinion: 'Winter is the best season.'" },
+            { id: 14, subject: "rla", topic: "Reading", question: "What is BIAS in writing?", answer: "A prejudiced or one-sided view that favors a particular perspective", explanation: "Look for loaded language, omitted information, or one-sided arguments." },
+            { id: 15, subject: "rla", topic: "Reading", question: "What is a PRIMARY SOURCE?", answer: "An original, firsthand account or document from the time period", explanation: "Examples: diaries, letters, photographs, speeches, original documents." },
+            { id: 16, subject: "rla", topic: "Reading", question: "What is a SECONDARY SOURCE?", answer: "An analysis or interpretation of primary sources", explanation: "Examples: textbooks, biographies, documentaries, encyclopedias." },
+            { id: 17, subject: "rla", topic: "Reading", question: "What is CONNOTATION?", answer: "The emotional or implied meaning of a word beyond its literal definition", explanation: "'Home' connotes warmth and comfort; 'house' is just a building." },
+            { id: 18, subject: "rla", topic: "Reading", question: "What is DENOTATION?", answer: "The literal, dictionary definition of a word", explanation: "The denotation of 'snake' is a legless reptile; connotation might be 'evil' or 'sneaky'." },
+            { id: 19, subject: "rla", topic: "Reading", question: "What is IRONY?", answer: "When the opposite of what's expected occurs or is expressed", explanation: "Types: Verbal (saying opposite of meaning), Situational (unexpected outcome), Dramatic (audience knows more than characters)." },
+            { id: 20, subject: "rla", topic: "Reading", question: "What is SYMBOLISM?", answer: "Using objects or images to represent abstract ideas", explanation: "Example: A dove often symbolizes peace; a red rose symbolizes love." },
+
+            // ==================== RLA - GRAMMAR (20 cards) ====================
+            { id: 21, subject: "rla", topic: "Grammar", question: "What is SUBJECT-VERB AGREEMENT?", answer: "The subject and verb must match in number (singular/plural)", explanation: "Singular: 'The dog runs.' Plural: 'The dogs run.'" },
+            { id: 22, subject: "rla", topic: "Grammar", question: "What is a RUN-ON SENTENCE?", answer: "Two or more independent clauses joined incorrectly without proper punctuation", explanation: "Fix with: period, semicolon, or comma + coordinating conjunction (FANBOYS)." },
+            { id: 23, subject: "rla", topic: "Grammar", question: "What is a SENTENCE FRAGMENT?", answer: "An incomplete sentence missing a subject, verb, or complete thought", explanation: "'Running down the street.' is a fragment (no subject). Fix: 'She was running down the street.'" },
+            { id: 24, subject: "rla", topic: "Grammar", question: "What are the COORDINATING CONJUNCTIONS (FANBOYS)?", answer: "For, And, Nor, But, Or, Yet, So", explanation: "These connect two independent clauses with a comma: 'I was tired, but I kept working.'" },
+            { id: 25, subject: "rla", topic: "Grammar", question: "When do you use a SEMICOLON?", answer: "To connect two related independent clauses without a conjunction", explanation: "Example: 'She loves reading; he prefers movies.' Both clauses could stand alone." },
+            { id: 26, subject: "rla", topic: "Grammar", question: "What is a COMMA SPLICE?", answer: "Incorrectly joining two independent clauses with only a comma", explanation: "Wrong: 'I went home, I was tired.' Right: 'I went home; I was tired.' or 'I went home because I was tired.'" },
+            { id: 27, subject: "rla", topic: "Grammar", question: "What is PARALLEL STRUCTURE?", answer: "Using the same grammatical form for items in a series", explanation: "Wrong: 'I like running, to swim, and biking.' Right: 'I like running, swimming, and biking.'" },
+            { id: 28, subject: "rla", topic: "Grammar", question: "What is a DANGLING MODIFIER?", answer: "A modifier that doesn't clearly refer to the word it's meant to modify", explanation: "Wrong: 'Walking to school, the rain started.' (Rain wasn't walking!) Right: 'Walking to school, I got caught in the rain.'" },
+            { id: 29, subject: "rla", topic: "Grammar", question: "What is the difference between ITS and IT'S?", answer: "Its = possessive (belonging to it); It's = contraction (it is/it has)", explanation: "'The dog wagged its tail.' vs. 'It's a beautiful day.'" },
+            { id: 30, subject: "rla", topic: "Grammar", question: "What is the difference between THEIR, THERE, and THEY'RE?", answer: "Their = possessive; There = location; They're = they are", explanation: "'Their car is there. They're coming soon.'" },
+            { id: 31, subject: "rla", topic: "Grammar", question: "What is the difference between YOUR and YOU'RE?", answer: "Your = possessive; You're = you are", explanation: "'Your book is here.' vs. 'You're doing great!'" },
+            { id: 32, subject: "rla", topic: "Grammar", question: "What is the difference between AFFECT and EFFECT?", answer: "Affect = verb (to influence); Effect = noun (result)", explanation: "'The weather affects my mood.' 'The effect was immediate.' (Exception: 'effect' as verb means to bring about)" },
+            { id: 33, subject: "rla", topic: "Grammar", question: "What is PRONOUN-ANTECEDENT AGREEMENT?", answer: "A pronoun must agree in number and gender with the noun it replaces", explanation: "'Each student must bring their book' → 'Each student must bring his or her book' or 'Students must bring their books.'" },
+            { id: 34, subject: "rla", topic: "Grammar", question: "What is an INDEPENDENT CLAUSE?", answer: "A clause that can stand alone as a complete sentence", explanation: "'She walked to the store.' has a subject (she) and predicate (walked) and expresses a complete thought." },
+            { id: 35, subject: "rla", topic: "Grammar", question: "What is a DEPENDENT CLAUSE?", answer: "A clause that cannot stand alone; it depends on an independent clause", explanation: "'Because she was tired' needs an independent clause: 'Because she was tired, she went to bed.'" },
+            { id: 36, subject: "rla", topic: "Grammar", question: "When do you use WHOM vs. WHO?", answer: "Who = subject (he/she); Whom = object (him/her)", explanation: "'Who called?' (He called.) 'To whom did you speak?' (I spoke to him.)" },
+            { id: 37, subject: "rla", topic: "Grammar", question: "What is the OXFORD COMMA?", answer: "A comma before 'and' in a list of three or more items", explanation: "'Red, white, and blue' (with Oxford comma) vs. 'Red, white and blue' (without)." },
+            { id: 38, subject: "rla", topic: "Grammar", question: "When do you use an APOSTROPHE?", answer: "For contractions (don't) and possessives (John's book)", explanation: "NOT for plurals: 'apple's for sale' is WRONG; 'apples for sale' is correct." },
+            { id: 39, subject: "rla", topic: "Grammar", question: "What is a COMPOUND SENTENCE?", answer: "Two independent clauses joined by a conjunction or semicolon", explanation: "'I studied hard, and I passed the test.' Both clauses could be separate sentences." },
+            { id: 40, subject: "rla", topic: "Grammar", question: "What is a COMPLEX SENTENCE?", answer: "An independent clause combined with one or more dependent clauses", explanation: "'Although I was tired, I finished my homework.' The first clause is dependent." },
+
+            // ==================== RLA - WRITING (15 cards) ====================
+            { id: 41, subject: "rla", topic: "Writing", question: "What are the parts of a FIVE-PARAGRAPH ESSAY?", answer: "Introduction, 3 body paragraphs, and conclusion", explanation: "Intro has thesis; each body paragraph has topic sentence + support; conclusion summarizes." },
+            { id: 42, subject: "rla", topic: "Writing", question: "What is a THESIS STATEMENT?", answer: "The main argument or claim of an essay, usually in the introduction", explanation: "A good thesis is specific, arguable, and previews the essay's main points." },
+            { id: 43, subject: "rla", topic: "Writing", question: "What is a TOPIC SENTENCE?", answer: "The first sentence of a paragraph that states the main point", explanation: "Each body paragraph should begin with a topic sentence that supports the thesis." },
+            { id: 44, subject: "rla", topic: "Writing", question: "What are TRANSITION WORDS?", answer: "Words that connect ideas and show relationships between sentences/paragraphs", explanation: "Examples: however, therefore, furthermore, in contrast, similarly, finally." },
+            { id: 45, subject: "rla", topic: "Writing", question: "What is EVIDENCE in writing?", answer: "Facts, examples, statistics, or quotes that support your argument", explanation: "Strong evidence comes from credible sources and directly supports your claim." },
+            { id: 46, subject: "rla", topic: "Writing", question: "What is the PURPOSE of a conclusion?", answer: "To summarize main points and leave a lasting impression", explanation: "Don't introduce new ideas; restate thesis in new words and provide closure." },
+            { id: 47, subject: "rla", topic: "Writing", question: "What is an ARGUMENTATIVE essay?", answer: "An essay that takes a position and supports it with evidence", explanation: "Includes: clear claim, evidence, reasoning, and often addresses counterarguments." },
+            { id: 48, subject: "rla", topic: "Writing", question: "What is a COUNTERARGUMENT?", answer: "An opposing viewpoint that the writer acknowledges and refutes", explanation: "Addressing counterarguments strengthens your argument by showing you've considered other views." },
+            { id: 49, subject: "rla", topic: "Writing", question: "What is TEXTUAL EVIDENCE?", answer: "Direct quotes or paraphrases from a text that support your analysis", explanation: "Always introduce quotes and explain how they support your point." },
+            { id: 50, subject: "rla", topic: "Writing", question: "What makes writing COHERENT?", answer: "Ideas flow logically from one to the next with clear connections", explanation: "Use transitions, repeat key terms, and organize ideas in a logical order." },
+            { id: 51, subject: "rla", topic: "Writing", question: "What is PARAPHRASING?", answer: "Restating someone else's ideas in your own words", explanation: "Keep the meaning but change the words and sentence structure. Still cite the source." },
+            { id: 52, subject: "rla", topic: "Writing", question: "What is the difference between SUMMARY and ANALYSIS?", answer: "Summary tells WHAT; Analysis explains WHY or HOW", explanation: "Summary: 'The character left.' Analysis: 'The character's departure symbolizes escape from oppression.'" },
+            { id: 53, subject: "rla", topic: "Writing", question: "What is ACTIVE VOICE?", answer: "When the subject performs the action (preferred in most writing)", explanation: "Active: 'The dog bit the man.' Passive: 'The man was bitten by the dog.'" },
+            { id: 54, subject: "rla", topic: "Writing", question: "What is PASSIVE VOICE?", answer: "When the subject receives the action", explanation: "Often wordier and less direct. Use when actor is unknown or less important than action." },
+            { id: 55, subject: "rla", topic: "Writing", question: "What is the GED Extended Response scored on?", answer: "Three traits: Arguments/Evidence, Development/Organization, Clarity/Language", explanation: "Each trait scored 0-2 points. Total possible: 6 points for the extended response." },
+
+            // ==================== MATH - NUMBER OPERATIONS (15 cards) ====================
+            { id: 56, subject: "math", topic: "Numbers", question: "What is ORDER OF OPERATIONS?", answer: "PEMDAS: Parentheses, Exponents, Multiplication/Division, Addition/Subtraction", explanation: "Work left to right for operations of equal priority. Example: 3 + 4 × 2 = 3 + 8 = 11 (not 14)" },
+            { id: 57, subject: "math", topic: "Numbers", question: "How do you convert a FRACTION to a DECIMAL?", answer: "Divide the numerator by the denominator", explanation: "3/4 = 3 ÷ 4 = 0.75" },
+            { id: 58, subject: "math", topic: "Numbers", question: "How do you convert a DECIMAL to a PERCENT?", answer: "Multiply by 100 (or move decimal point 2 places right)", explanation: "0.75 = 75%; 0.05 = 5%; 1.25 = 125%" },
+            { id: 59, subject: "math", topic: "Numbers", question: "How do you convert a PERCENT to a DECIMAL?", answer: "Divide by 100 (or move decimal point 2 places left)", explanation: "75% = 0.75; 5% = 0.05; 125% = 1.25" },
+            { id: 60, subject: "math", topic: "Numbers", question: "How do you find a PERCENT of a number?", answer: "Convert percent to decimal, then multiply", explanation: "25% of 80: 0.25 × 80 = 20" },
+            { id: 61, subject: "math", topic: "Numbers", question: "What is PERCENT CHANGE formula?", answer: "(New - Original) / Original × 100", explanation: "Price went from $50 to $65: (65-50)/50 × 100 = 30% increase" },
+            { id: 62, subject: "math", topic: "Numbers", question: "What are the rules for MULTIPLYING SIGNED NUMBERS?", answer: "Same signs = positive; Different signs = negative", explanation: "3 × 4 = 12; (-3) × (-4) = 12; (-3) × 4 = -12; 3 × (-4) = -12" },
+            { id: 63, subject: "math", topic: "Numbers", question: "What is ABSOLUTE VALUE?", answer: "The distance from zero on a number line (always positive)", explanation: "|−5| = 5 and |5| = 5. Absolute value measures magnitude without direction." },
+            { id: 64, subject: "math", topic: "Numbers", question: "How do you add fractions with DIFFERENT DENOMINATORS?", answer: "Find a common denominator, convert, then add numerators", explanation: "1/3 + 1/4 = 4/12 + 3/12 = 7/12" },
+            { id: 65, subject: "math", topic: "Numbers", question: "How do you MULTIPLY fractions?", answer: "Multiply numerators together and denominators together", explanation: "2/3 × 4/5 = (2×4)/(3×5) = 8/15" },
+            { id: 66, subject: "math", topic: "Numbers", question: "How do you DIVIDE fractions?", answer: "Multiply by the reciprocal (flip the second fraction)", explanation: "2/3 ÷ 4/5 = 2/3 × 5/4 = 10/12 = 5/6" },
+            { id: 67, subject: "math", topic: "Numbers", question: "What is a RATIO?", answer: "A comparison of two quantities", explanation: "If there are 3 boys and 5 girls, the ratio of boys to girls is 3:5 or 3/5." },
+            { id: 68, subject: "math", topic: "Numbers", question: "What is a PROPORTION?", answer: "An equation stating two ratios are equal", explanation: "3/4 = 6/8 is a proportion. Cross multiply to solve: if 3/4 = x/12, then x = 9." },
+            { id: 69, subject: "math", topic: "Numbers", question: "What are PRIME NUMBERS?", answer: "Numbers greater than 1 that are only divisible by 1 and themselves", explanation: "First 10 primes: 2, 3, 5, 7, 11, 13, 17, 19, 23, 29. Note: 2 is the only even prime." },
+            { id: 70, subject: "math", topic: "Numbers", question: "What is SCIENTIFIC NOTATION?", answer: "A way to write very large or small numbers: a × 10ⁿ", explanation: "4,500,000 = 4.5 × 10⁶; 0.00045 = 4.5 × 10⁻⁴" },
+
+            // ==================== MATH - ALGEBRA (20 cards) ====================
+            { id: 71, subject: "math", topic: "Algebra", question: "How do you solve a LINEAR EQUATION?", answer: "Isolate the variable using inverse operations", explanation: "2x + 5 = 13 → 2x = 8 → x = 4. Check: 2(4) + 5 = 13 ✓" },
+            { id: 72, subject: "math", topic: "Algebra", question: "What is SLOPE?", answer: "The rate of change; rise over run (change in y / change in x)", explanation: "Slope = (y₂ - y₁) / (x₂ - x₁). Positive slope rises; negative slope falls." },
+            { id: 73, subject: "math", topic: "Algebra", question: "What is SLOPE-INTERCEPT FORM?", answer: "y = mx + b, where m is slope and b is y-intercept", explanation: "In y = 2x + 3, slope is 2 (rise 2, run 1) and line crosses y-axis at (0, 3)." },
+            { id: 74, subject: "math", topic: "Algebra", question: "What is the Y-INTERCEPT?", answer: "The point where a line crosses the y-axis (where x = 0)", explanation: "In y = 3x - 5, the y-intercept is -5, meaning the point (0, -5)." },
+            { id: 75, subject: "math", topic: "Algebra", question: "What is the X-INTERCEPT?", answer: "The point where a line crosses the x-axis (where y = 0)", explanation: "Find it by setting y = 0 and solving for x. In y = 2x - 6, x-intercept is 3." },
+            { id: 76, subject: "math", topic: "Algebra", question: "What are PARALLEL LINES?", answer: "Lines with the same slope that never intersect", explanation: "y = 2x + 3 and y = 2x - 5 are parallel (both have slope 2)." },
+            { id: 77, subject: "math", topic: "Algebra", question: "What are PERPENDICULAR LINES?", answer: "Lines with slopes that are negative reciprocals (multiply to -1)", explanation: "If one line has slope 2, a perpendicular line has slope -1/2. 2 × (-1/2) = -1" },
+            { id: 78, subject: "math", topic: "Algebra", question: "How do you solve a SYSTEM OF EQUATIONS?", answer: "Find values that make both equations true (substitution or elimination)", explanation: "The solution is the point where the two lines intersect." },
+            { id: 79, subject: "math", topic: "Algebra", question: "What is the DISTRIBUTIVE PROPERTY?", answer: "a(b + c) = ab + ac", explanation: "3(x + 4) = 3x + 12. Multiply the outside term by each inside term." },
+            { id: 80, subject: "math", topic: "Algebra", question: "How do you FACTOR x² + bx + c?", answer: "Find two numbers that multiply to c and add to b", explanation: "x² + 5x + 6: Numbers that multiply to 6 and add to 5 are 2 and 3. Factor: (x+2)(x+3)" },
+            { id: 81, subject: "math", topic: "Algebra", question: "What is the DIFFERENCE OF SQUARES formula?", answer: "a² - b² = (a + b)(a - b)", explanation: "x² - 9 = (x + 3)(x - 3); x² - 25 = (x + 5)(x - 5)" },
+            { id: 82, subject: "math", topic: "Algebra", question: "What is the QUADRATIC FORMULA?", answer: "x = (-b ± √(b² - 4ac)) / 2a", explanation: "Solves ax² + bx + c = 0. The ± gives two solutions." },
+            { id: 83, subject: "math", topic: "Algebra", question: "What is the VERTEX of a parabola?", answer: "The highest or lowest point on the parabola", explanation: "For y = a(x-h)² + k, vertex is (h, k). It's a minimum if a > 0, maximum if a < 0." },
+            { id: 84, subject: "math", topic: "Algebra", question: "What is an EXPONENT?", answer: "A number indicating how many times to multiply the base by itself", explanation: "3⁴ = 3 × 3 × 3 × 3 = 81. The 4 is the exponent; 3 is the base." },
+            { id: 85, subject: "math", topic: "Algebra", question: "What is the rule for MULTIPLYING EXPONENTS with same base?", answer: "Add the exponents: xᵃ × xᵇ = xᵃ⁺ᵇ", explanation: "x³ × x⁴ = x⁷; 2² × 2³ = 2⁵ = 32" },
+            { id: 86, subject: "math", topic: "Algebra", question: "What is the rule for DIVIDING EXPONENTS with same base?", answer: "Subtract the exponents: xᵃ ÷ xᵇ = xᵃ⁻ᵇ", explanation: "x⁶ ÷ x² = x⁴; 3⁵ ÷ 3² = 3³ = 27" },
+            { id: 87, subject: "math", topic: "Algebra", question: "What is a NEGATIVE EXPONENT?", answer: "x⁻ⁿ = 1/xⁿ (the reciprocal)", explanation: "2⁻³ = 1/2³ = 1/8; x⁻² = 1/x²" },
+            { id: 88, subject: "math", topic: "Algebra", question: "What is x⁰?", answer: "Any non-zero number raised to the power of 0 equals 1", explanation: "5⁰ = 1; 100⁰ = 1; x⁰ = 1 (when x ≠ 0)" },
+            { id: 89, subject: "math", topic: "Algebra", question: "What is a FUNCTION?", answer: "A relationship where each input has exactly one output", explanation: "f(x) = 2x + 3 is a function. If x = 4, then f(4) = 2(4) + 3 = 11." },
+            { id: 90, subject: "math", topic: "Algebra", question: "How do you solve an INEQUALITY?", answer: "Like an equation, but flip the inequality sign when multiplying/dividing by negative", explanation: "-2x > 6 → x < -3 (sign flips!). Graph: open circle at -3, shade left." },
+
+            // ==================== MATH - GEOMETRY (15 cards) ====================
+            { id: 91, subject: "math", topic: "Geometry", question: "What is the AREA of a rectangle?", answer: "A = length × width (A = lw)", explanation: "Rectangle with l = 8 and w = 5: A = 8 × 5 = 40 square units" },
+            { id: 92, subject: "math", topic: "Geometry", question: "What is the AREA of a triangle?", answer: "A = ½ × base × height (A = ½bh)", explanation: "Triangle with b = 10 and h = 6: A = ½ × 10 × 6 = 30 square units" },
+            { id: 93, subject: "math", topic: "Geometry", question: "What is the AREA of a circle?", answer: "A = πr² (pi times radius squared)", explanation: "Circle with r = 5: A = π(5)² = 25π ≈ 78.5 square units" },
+            { id: 94, subject: "math", topic: "Geometry", question: "What is the CIRCUMFERENCE of a circle?", answer: "C = 2πr or C = πd", explanation: "Circle with r = 5: C = 2π(5) = 10π ≈ 31.4 units" },
+            { id: 95, subject: "math", topic: "Geometry", question: "What is the PYTHAGOREAN THEOREM?", answer: "a² + b² = c² (for right triangles)", explanation: "In a right triangle, the sum of squares of the legs equals the square of the hypotenuse." },
+            { id: 96, subject: "math", topic: "Geometry", question: "What are the common PYTHAGOREAN TRIPLES?", answer: "3-4-5, 5-12-13, 8-15-17, 7-24-25", explanation: "These are whole number right triangles. Multiples also work: 6-8-10, 9-12-15." },
+            { id: 97, subject: "math", topic: "Geometry", question: "What is the VOLUME of a rectangular prism?", answer: "V = length × width × height (V = lwh)", explanation: "Box with l = 4, w = 3, h = 5: V = 4 × 3 × 5 = 60 cubic units" },
+            { id: 98, subject: "math", topic: "Geometry", question: "What is the VOLUME of a cylinder?", answer: "V = πr²h", explanation: "Cylinder with r = 3, h = 10: V = π(3)²(10) = 90π ≈ 282.7 cubic units" },
+            { id: 99, subject: "math", topic: "Geometry", question: "What is the VOLUME of a cone?", answer: "V = ⅓πr²h", explanation: "A cone is ⅓ the volume of a cylinder with the same base and height." },
+            { id: 100, subject: "math", topic: "Geometry", question: "What is PERIMETER?", answer: "The distance around a shape (sum of all sides)", explanation: "Rectangle 5 × 3: P = 5 + 3 + 5 + 3 = 16 or P = 2l + 2w = 2(5) + 2(3) = 16" },
+            { id: 101, subject: "math", topic: "Geometry", question: "What are COMPLEMENTARY angles?", answer: "Two angles that add up to 90°", explanation: "30° and 60° are complementary (30 + 60 = 90)." },
+            { id: 102, subject: "math", topic: "Geometry", question: "What are SUPPLEMENTARY angles?", answer: "Two angles that add up to 180°", explanation: "120° and 60° are supplementary (120 + 60 = 180)." },
+            { id: 103, subject: "math", topic: "Geometry", question: "What is the sum of angles in a TRIANGLE?", answer: "180°", explanation: "If two angles are 60° and 70°, the third is 180 - 60 - 70 = 50°." },
+            { id: 104, subject: "math", topic: "Geometry", question: "What is the sum of angles in a QUADRILATERAL?", answer: "360°", explanation: "Any four-sided polygon has interior angles totaling 360°." },
+            { id: 105, subject: "math", topic: "Geometry", question: "What is SURFACE AREA?", answer: "The total area of all surfaces of a 3D object", explanation: "Rectangular prism: SA = 2lw + 2lh + 2wh. Box 4×3×2: SA = 24 + 16 + 12 = 52 sq units" },
+
+            // ==================== MATH - DATA & STATISTICS (10 cards) ====================
+            { id: 106, subject: "math", topic: "Statistics", question: "What is the MEAN (average)?", answer: "Sum of all values divided by the number of values", explanation: "Mean of 4, 6, 8, 10, 12: (4+6+8+10+12)/5 = 40/5 = 8" },
+            { id: 107, subject: "math", topic: "Statistics", question: "What is the MEDIAN?", answer: "The middle value when data is ordered from least to greatest", explanation: "Data: 3, 5, 7, 9, 11 → Median = 7. If even count, average the two middle values." },
+            { id: 108, subject: "math", topic: "Statistics", question: "What is the MODE?", answer: "The value that appears most frequently", explanation: "Data: 2, 3, 3, 4, 5, 3, 6 → Mode = 3 (appears 3 times). Can have no mode or multiple modes." },
+            { id: 109, subject: "math", topic: "Statistics", question: "What is the RANGE?", answer: "The difference between the highest and lowest values", explanation: "Data: 5, 8, 12, 3, 20 → Range = 20 - 3 = 17" },
+            { id: 110, subject: "math", topic: "Statistics", question: "What is PROBABILITY?", answer: "The likelihood of an event occurring (favorable outcomes / total outcomes)", explanation: "Rolling a 3 on a die: P = 1/6 (one favorable outcome out of six possible)." },
+            { id: 111, subject: "math", topic: "Statistics", question: "What is the probability of two INDEPENDENT events both occurring?", answer: "Multiply the individual probabilities: P(A and B) = P(A) × P(B)", explanation: "Flipping heads twice: 1/2 × 1/2 = 1/4" },
+            { id: 112, subject: "math", topic: "Statistics", question: "What is a BOX PLOT (box-and-whisker)?", answer: "A graph showing minimum, Q1, median, Q3, and maximum", explanation: "It displays the spread of data divided into quartiles (four equal parts)." },
+            { id: 113, subject: "math", topic: "Statistics", question: "What is a SCATTER PLOT?", answer: "A graph showing the relationship between two variables as points", explanation: "Used to identify correlation: positive, negative, or no correlation." },
+            { id: 114, subject: "math", topic: "Statistics", question: "What is POSITIVE CORRELATION?", answer: "As one variable increases, the other also increases", explanation: "Example: Height and weight generally have positive correlation." },
+            { id: 115, subject: "math", topic: "Statistics", question: "What is NEGATIVE CORRELATION?", answer: "As one variable increases, the other decreases", explanation: "Example: As study time increases, number of errors typically decreases." },
+
+            // ==================== SCIENCE - LIFE SCIENCE (20 cards) ====================
+            { id: 116, subject: "science", topic: "Life Science", question: "What is a CELL?", answer: "The basic structural and functional unit of all living organisms", explanation: "Cells contain genetic material and can reproduce. All life is made of cells." },
+            { id: 117, subject: "science", topic: "Life Science", question: "What is the difference between PROKARYOTIC and EUKARYOTIC cells?", answer: "Prokaryotic lack a nucleus; Eukaryotic have a membrane-bound nucleus", explanation: "Bacteria are prokaryotes. Plants, animals, and fungi are eukaryotes." },
+            { id: 118, subject: "science", topic: "Life Science", question: "What is PHOTOSYNTHESIS?", answer: "Process by which plants convert sunlight, CO₂, and water into glucose and oxygen", explanation: "6CO₂ + 6H₂O + light → C₆H₁₂O₆ + 6O₂. Occurs in chloroplasts." },
+            { id: 119, subject: "science", topic: "Life Science", question: "What is CELLULAR RESPIRATION?", answer: "Process of breaking down glucose to release energy (ATP)", explanation: "C₆H₁₂O₆ + 6O₂ → 6CO₂ + 6H₂O + ATP. Occurs in mitochondria." },
+            { id: 120, subject: "science", topic: "Life Science", question: "What is DNA?", answer: "Deoxyribonucleic acid; the molecule that carries genetic information", explanation: "DNA is a double helix containing genes that code for proteins." },
+            { id: 121, subject: "science", topic: "Life Science", question: "What are GENES?", answer: "Segments of DNA that code for specific traits or proteins", explanation: "Genes are inherited from parents and determine characteristics like eye color." },
+            { id: 122, subject: "science", topic: "Life Science", question: "What is MITOSIS?", answer: "Cell division producing two identical daughter cells", explanation: "Used for growth, repair, and asexual reproduction. Results in 2 diploid cells." },
+            { id: 123, subject: "science", topic: "Life Science", question: "What is MEIOSIS?", answer: "Cell division producing four genetically different sex cells (gametes)", explanation: "Produces sperm and egg cells. Results in 4 haploid cells with half the chromosomes." },
+            { id: 124, subject: "science", topic: "Life Science", question: "What is a DOMINANT trait?", answer: "A trait that is expressed when at least one dominant allele is present", explanation: "Represented by capital letter (B). Only one copy needed to show the trait." },
+            { id: 125, subject: "science", topic: "Life Science", question: "What is a RECESSIVE trait?", answer: "A trait that is only expressed when two recessive alleles are present", explanation: "Represented by lowercase letter (b). Must be bb to show the recessive trait." },
+            { id: 126, subject: "science", topic: "Life Science", question: "What is NATURAL SELECTION?", answer: "Process where organisms with favorable traits survive and reproduce more", explanation: "Key mechanism of evolution. 'Survival of the fittest' over generations." },
+            { id: 127, subject: "science", topic: "Life Science", question: "What is an ECOSYSTEM?", answer: "A community of living organisms interacting with their environment", explanation: "Includes biotic (living) and abiotic (non-living) factors." },
+            { id: 128, subject: "science", topic: "Life Science", question: "What is a FOOD CHAIN?", answer: "A linear sequence showing who eats whom in an ecosystem", explanation: "Grass → Rabbit → Fox → Eagle. Energy flows from producers to consumers." },
+            { id: 129, subject: "science", topic: "Life Science", question: "What are PRODUCERS?", answer: "Organisms that make their own food through photosynthesis", explanation: "Plants, algae, and some bacteria. They form the base of food chains." },
+            { id: 130, subject: "science", topic: "Life Science", question: "What are CONSUMERS?", answer: "Organisms that eat other organisms for energy", explanation: "Primary (herbivores eat plants), Secondary (eat herbivores), Tertiary (top predators)." },
+            { id: 131, subject: "science", topic: "Life Science", question: "What are DECOMPOSERS?", answer: "Organisms that break down dead matter and waste", explanation: "Bacteria and fungi. They recycle nutrients back into the ecosystem." },
+            { id: 132, subject: "science", topic: "Life Science", question: "What is HOMEOSTASIS?", answer: "The body's ability to maintain stable internal conditions", explanation: "Examples: body temperature regulation, blood sugar levels, water balance." },
+            { id: 133, subject: "science", topic: "Life Science", question: "What is the NERVOUS SYSTEM's function?", answer: "To transmit signals between the brain and body, controlling responses", explanation: "Brain, spinal cord, and nerves. Controls voluntary and involuntary actions." },
+            { id: 134, subject: "science", topic: "Life Science", question: "What is the CIRCULATORY SYSTEM's function?", answer: "To transport blood, nutrients, oxygen, and waste throughout the body", explanation: "Heart, blood vessels, and blood. Heart pumps oxygenated blood to tissues." },
+            { id: 135, subject: "science", topic: "Life Science", question: "What is the RESPIRATORY SYSTEM's function?", answer: "To exchange gases: take in oxygen and release carbon dioxide", explanation: "Lungs, trachea, diaphragm. Oxygen enters blood; CO₂ is exhaled." },
+
+            // ==================== SCIENCE - PHYSICAL SCIENCE (20 cards) ====================
+            { id: 136, subject: "science", topic: "Physical Science", question: "What is an ATOM?", answer: "The smallest unit of an element that retains its properties", explanation: "Made of protons (+), neutrons (neutral), and electrons (-). Protons determine element." },
+            { id: 137, subject: "science", topic: "Physical Science", question: "What are PROTONS, NEUTRONS, and ELECTRONS?", answer: "Protons (+) and neutrons (neutral) in nucleus; electrons (-) orbit outside", explanation: "Atomic number = protons. Mass number = protons + neutrons." },
+            { id: 138, subject: "science", topic: "Physical Science", question: "What is the PERIODIC TABLE organized by?", answer: "Atomic number (number of protons); elements in groups have similar properties", explanation: "Rows = periods; Columns = groups/families. Metals left, nonmetals right." },
+            { id: 139, subject: "science", topic: "Physical Science", question: "What is a CHEMICAL REACTION?", answer: "A process where substances are transformed into different substances", explanation: "Reactants → Products. Atoms rearrange but are not created or destroyed." },
+            { id: 140, subject: "science", topic: "Physical Science", question: "What is the LAW OF CONSERVATION OF MASS?", answer: "Matter cannot be created or destroyed in a chemical reaction", explanation: "The total mass of reactants equals the total mass of products." },
+            { id: 141, subject: "science", topic: "Physical Science", question: "What is NEWTON'S FIRST LAW (Law of Inertia)?", answer: "An object at rest stays at rest; an object in motion stays in motion unless acted on by a force", explanation: "Objects resist changes in motion. A hockey puck slides until friction stops it." },
+            { id: 142, subject: "science", topic: "Physical Science", question: "What is NEWTON'S SECOND LAW?", answer: "Force = mass × acceleration (F = ma)", explanation: "More force = more acceleration. More mass = more force needed for same acceleration." },
+            { id: 143, subject: "science", topic: "Physical Science", question: "What is NEWTON'S THIRD LAW?", answer: "For every action, there is an equal and opposite reaction", explanation: "When you push a wall, the wall pushes back on you with equal force." },
+            { id: 144, subject: "science", topic: "Physical Science", question: "What is SPEED?", answer: "Distance traveled per unit of time (speed = distance/time)", explanation: "A car traveling 120 miles in 2 hours has a speed of 60 mph." },
+            { id: 145, subject: "science", topic: "Physical Science", question: "What is VELOCITY?", answer: "Speed with direction (a vector quantity)", explanation: "60 mph north is a velocity. Speed is just 60 mph (no direction)." },
+            { id: 146, subject: "science", topic: "Physical Science", question: "What is ACCELERATION?", answer: "The rate of change of velocity over time", explanation: "a = (final velocity - initial velocity) / time. Units: m/s²" },
+            { id: 147, subject: "science", topic: "Physical Science", question: "What is KINETIC ENERGY?", answer: "Energy of motion (KE = ½mv²)", explanation: "A moving car has kinetic energy. Faster speed = more kinetic energy." },
+            { id: 148, subject: "science", topic: "Physical Science", question: "What is POTENTIAL ENERGY?", answer: "Stored energy due to position or condition", explanation: "Gravitational PE: object held high. Elastic PE: stretched rubber band." },
+            { id: 149, subject: "science", topic: "Physical Science", question: "What is the LAW OF CONSERVATION OF ENERGY?", answer: "Energy cannot be created or destroyed, only transformed", explanation: "Total energy in a closed system remains constant. PE converts to KE and vice versa." },
+            { id: 150, subject: "science", topic: "Physical Science", question: "What is HEAT TRANSFER by CONDUCTION?", answer: "Transfer of heat through direct contact", explanation: "Touching a hot stove transfers heat to your hand through conduction." },
+            { id: 151, subject: "science", topic: "Physical Science", question: "What is HEAT TRANSFER by CONVECTION?", answer: "Transfer of heat through fluid (liquid/gas) movement", explanation: "Hot air rises, cool air sinks, creating convection currents." },
+            { id: 152, subject: "science", topic: "Physical Science", question: "What is HEAT TRANSFER by RADIATION?", answer: "Transfer of heat through electromagnetic waves (no medium needed)", explanation: "The sun heats Earth through radiation across empty space." },
+            { id: 153, subject: "science", topic: "Physical Science", question: "What is a WAVE?", answer: "A disturbance that transfers energy through matter or space", explanation: "Types: mechanical (need medium) and electromagnetic (can travel through vacuum)." },
+            { id: 154, subject: "science", topic: "Physical Science", question: "What is WAVELENGTH?", answer: "The distance between two consecutive crests or troughs of a wave", explanation: "Measured in meters. Longer wavelength = lower frequency." },
+            { id: 155, subject: "science", topic: "Physical Science", question: "What is FREQUENCY?", answer: "The number of wave cycles per second (measured in Hertz, Hz)", explanation: "Higher frequency = shorter wavelength. Sound pitch depends on frequency." },
+
+            // ==================== SCIENCE - EARTH & SPACE (15 cards) ====================
+            { id: 156, subject: "science", topic: "Earth Science", question: "What are the three types of ROCKS?", answer: "Igneous, Sedimentary, and Metamorphic", explanation: "Igneous: cooled magma. Sedimentary: compressed sediments. Metamorphic: changed by heat/pressure." },
+            { id: 157, subject: "science", topic: "Earth Science", question: "What is the ROCK CYCLE?", answer: "The continuous process of rock formation and transformation", explanation: "Rocks change between igneous, sedimentary, and metamorphic forms over geologic time." },
+            { id: 158, subject: "science", topic: "Earth Science", question: "What are TECTONIC PLATES?", answer: "Large pieces of Earth's crust that move slowly over time", explanation: "Plate movement causes earthquakes, volcanoes, and mountain formation." },
+            { id: 159, subject: "science", topic: "Earth Science", question: "What happens at a CONVERGENT plate boundary?", answer: "Plates move toward each other; can cause mountains, trenches, or subduction", explanation: "Himalayas formed from two plates colliding. Subduction: one plate goes under another." },
+            { id: 160, subject: "science", topic: "Earth Science", question: "What happens at a DIVERGENT plate boundary?", answer: "Plates move apart; new crust forms from rising magma", explanation: "Mid-Atlantic Ridge is a divergent boundary where plates separate underwater." },
+            { id: 161, subject: "science", topic: "Earth Science", question: "What happens at a TRANSFORM plate boundary?", answer: "Plates slide past each other horizontally", explanation: "San Andreas Fault in California is a transform boundary. Causes earthquakes." },
+            { id: 162, subject: "science", topic: "Earth Science", question: "What causes EARTHQUAKES?", answer: "Sudden release of energy from shifting tectonic plates", explanation: "Measured on the Richter scale. Focus is underground; epicenter is on surface above." },
+            { id: 163, subject: "science", topic: "Earth Science", question: "What causes TIDES?", answer: "The gravitational pull of the Moon and Sun on Earth's oceans", explanation: "Moon has greater effect due to proximity. High tides occur on opposite sides of Earth." },
+            { id: 164, subject: "science", topic: "Earth Science", question: "What causes SEASONS?", answer: "Earth's tilted axis (23.5°) as it orbits the Sun", explanation: "When Northern Hemisphere tilts toward Sun, it's summer there (more direct sunlight)." },
+            { id: 165, subject: "science", topic: "Earth Science", question: "What is the GREENHOUSE EFFECT?", answer: "Gases in atmosphere trap heat, warming Earth's surface", explanation: "CO₂, methane, and water vapor are greenhouse gases. Without it, Earth would be too cold." },
+            { id: 166, subject: "science", topic: "Earth Science", question: "What is the WATER CYCLE?", answer: "The continuous movement of water through evaporation, condensation, and precipitation", explanation: "Water evaporates → forms clouds → precipitates → collects → repeats." },
+            { id: 167, subject: "science", topic: "Earth Science", question: "What are FOSSIL FUELS?", answer: "Energy sources formed from ancient organisms (coal, oil, natural gas)", explanation: "Non-renewable; burning them releases CO₂. Formed over millions of years." },
+            { id: 168, subject: "science", topic: "Earth Science", question: "What is the difference between WEATHER and CLIMATE?", answer: "Weather is short-term conditions; Climate is long-term patterns", explanation: "Weather: today's temperature. Climate: average temperature over decades." },
+            { id: 169, subject: "science", topic: "Earth Science", question: "What causes WIND?", answer: "Unequal heating of Earth's surface creates pressure differences", explanation: "Air moves from high pressure to low pressure areas. Sun's heat drives the system." },
+            { id: 170, subject: "science", topic: "Earth Science", question: "What is the difference between RENEWABLE and NONRENEWABLE resources?", answer: "Renewable can be replenished; Nonrenewable cannot in human timescales", explanation: "Renewable: solar, wind, water. Nonrenewable: fossil fuels, nuclear." },
+
+            // ==================== SOCIAL STUDIES - CIVICS (15 cards) ====================
+            { id: 171, subject: "social", topic: "Civics", question: "What are the THREE BRANCHES of U.S. government?", answer: "Legislative (Congress), Executive (President), Judicial (Courts)", explanation: "Separation of powers prevents any one branch from having too much control." },
+            { id: 172, subject: "social", topic: "Civics", question: "What is CHECKS AND BALANCES?", answer: "System where each branch can limit the powers of other branches", explanation: "President vetoes laws (checks Congress); Senate confirms judges (checks Executive)." },
+            { id: 173, subject: "social", topic: "Civics", question: "What is the BILL OF RIGHTS?", answer: "The first 10 amendments to the Constitution protecting individual liberties", explanation: "Includes freedoms of speech, religion, press, right to bear arms, fair trial, etc." },
+            { id: 174, subject: "social", topic: "Civics", question: "What does the FIRST AMENDMENT protect?", answer: "Freedom of religion, speech, press, assembly, and petition", explanation: "Government cannot establish a religion or restrict peaceful protest." },
+            { id: 175, subject: "social", topic: "Civics", question: "What does the SECOND AMENDMENT protect?", answer: "The right to keep and bear arms", explanation: "Relates to individual gun ownership rights; subject to ongoing legal interpretation." },
+            { id: 176, subject: "social", topic: "Civics", question: "What does the FOURTH AMENDMENT protect?", answer: "Protection against unreasonable searches and seizures", explanation: "Police generally need a warrant based on probable cause to search." },
+            { id: 177, subject: "social", topic: "Civics", question: "What does the FIFTH AMENDMENT protect?", answer: "Right against self-incrimination and double jeopardy; due process", explanation: "'Pleading the Fifth' means refusing to testify against yourself." },
+            { id: 178, subject: "social", topic: "Civics", question: "What is FEDERALISM?", answer: "Division of power between federal (national) and state governments", explanation: "Some powers are federal (military), some state (education), some shared (taxation)." },
+            { id: 179, subject: "social", topic: "Civics", question: "How does a BILL become a LAW?", answer: "Introduced in Congress → Committee → Floor vote → Other chamber → President signs", explanation: "If President vetoes, Congress can override with 2/3 vote in both houses." },
+            { id: 180, subject: "social", topic: "Civics", question: "What is JUDICIAL REVIEW?", answer: "The power of courts to declare laws unconstitutional", explanation: "Established in Marbury v. Madison (1803). Supreme Court has final say." },
+            { id: 181, subject: "social", topic: "Civics", question: "How many SENATORS does each state have?", answer: "Two senators per state (100 total)", explanation: "Equal representation for all states. Senators serve 6-year terms." },
+            { id: 182, subject: "social", topic: "Civics", question: "How are REPRESENTATIVES distributed among states?", answer: "Based on population; total of 435 Representatives", explanation: "More populous states have more representatives. All serve 2-year terms." },
+            { id: 183, subject: "social", topic: "Civics", question: "What is the ELECTORAL COLLEGE?", answer: "The system used to elect the President through state electors", explanation: "Each state gets electors equal to its Congressional delegation. 270 needed to win." },
+            { id: 184, subject: "social", topic: "Civics", question: "What is the SUPREME COURT's role?", answer: "The highest court; interprets the Constitution and federal law", explanation: "9 justices appointed for life. Their rulings set precedent for all lower courts." },
+            { id: 185, subject: "social", topic: "Civics", question: "What are CIVIL LIBERTIES vs. CIVIL RIGHTS?", answer: "Liberties: freedoms FROM government; Rights: equal treatment BY government", explanation: "Liberty: free speech. Right: equal protection regardless of race." },
+
+            // ==================== SOCIAL STUDIES - U.S. HISTORY (20 cards) ====================
+            { id: 186, subject: "social", topic: "U.S. History", question: "What was the DECLARATION OF INDEPENDENCE (1776)?", answer: "Document declaring American colonies' independence from Britain", explanation: "Written primarily by Thomas Jefferson. States 'all men are created equal.'" },
+            { id: 187, subject: "social", topic: "U.S. History", question: "What was the main cause of the AMERICAN REVOLUTION?", answer: "Colonists' desire for self-governance and opposition to British taxation without representation", explanation: "'No taxation without representation.' Led to independence in 1776." },
+            { id: 188, subject: "social", topic: "U.S. History", question: "What was the CIVIL WAR (1861-1865)?", answer: "War between Northern (Union) and Southern (Confederate) states over slavery and states' rights", explanation: "Union victory preserved the nation and led to abolition of slavery." },
+            { id: 189, subject: "social", topic: "U.S. History", question: "What was the EMANCIPATION PROCLAMATION (1863)?", answer: "Lincoln's order declaring enslaved people in Confederate states to be free", explanation: "Did not immediately free anyone but shifted the war's purpose to ending slavery." },
+            { id: 190, subject: "social", topic: "U.S. History", question: "What did the 13th, 14th, and 15th AMENDMENTS do?", answer: "13th: Abolished slavery. 14th: Citizenship & equal protection. 15th: Voting rights regardless of race", explanation: "Reconstruction Amendments passed after Civil War to protect former slaves' rights." },
+            { id: 191, subject: "social", topic: "U.S. History", question: "What was the INDUSTRIAL REVOLUTION?", answer: "Period of rapid industrialization and technological change (late 1800s)", explanation: "Shift from agriculture to manufacturing. Urbanization, railroads, factories." },
+            { id: 192, subject: "social", topic: "U.S. History", question: "What was the GREAT DEPRESSION (1929-1939)?", answer: "Severe economic downturn with massive unemployment and poverty", explanation: "Started with stock market crash (1929). Led to New Deal programs." },
+            { id: 193, subject: "social", topic: "U.S. History", question: "What was the NEW DEAL?", answer: "FDR's programs to provide relief, recovery, and reform during the Great Depression", explanation: "Created Social Security, bank regulations, jobs programs (WPA, CCC)." },
+            { id: 194, subject: "social", topic: "U.S. History", question: "What brought the U.S. into WORLD WAR II?", answer: "Japan's attack on Pearl Harbor, December 7, 1941", explanation: "'A date which will live in infamy.' U.S. declared war the next day." },
+            { id: 195, subject: "social", topic: "U.S. History", question: "What was the COLD WAR?", answer: "Period of political tension between the U.S. and Soviet Union (1947-1991)", explanation: "No direct fighting but proxy wars, arms race, space race. Ended with Soviet collapse." },
+            { id: 196, subject: "social", topic: "U.S. History", question: "What was the CIVIL RIGHTS MOVEMENT?", answer: "Struggle for African American equality and end to segregation (1950s-1960s)", explanation: "Key figures: MLK Jr., Rosa Parks. Led to Civil Rights Act (1964), Voting Rights Act (1965)." },
+            { id: 197, subject: "social", topic: "U.S. History", question: "What was BROWN v. BOARD OF EDUCATION (1954)?", answer: "Supreme Court ruled school segregation unconstitutional", explanation: "Overturned 'separate but equal' doctrine from Plessy v. Ferguson (1896)." },
+            { id: 198, subject: "social", topic: "U.S. History", question: "What was the GREAT MIGRATION?", answer: "Movement of African Americans from South to North (1916-1970)", explanation: "About 6 million people moved seeking jobs and escaping Jim Crow laws." },
+            { id: 199, subject: "social", topic: "U.S. History", question: "What were JIM CROW LAWS?", answer: "State and local laws enforcing racial segregation in the South", explanation: "Lasted from 1877 to 1960s. Mandated separate facilities for Black and white people." },
+            { id: 200, subject: "social", topic: "U.S. History", question: "What was MANIFEST DESTINY?", answer: "Belief that U.S. expansion across North America was destined and justified", explanation: "Used to justify westward expansion, often at expense of Native Americans." },
+            { id: 201, subject: "social", topic: "U.S. History", question: "What was the WOMEN'S SUFFRAGE MOVEMENT?", answer: "Campaign for women's right to vote", explanation: "19th Amendment (1920) granted women the right to vote nationwide." },
+            { id: 202, subject: "social", topic: "U.S. History", question: "What was PROHIBITION (1920-1933)?", answer: "The 18th Amendment banned manufacture and sale of alcohol", explanation: "Led to speakeasies and organized crime. Repealed by 21st Amendment." },
+            { id: 203, subject: "social", topic: "U.S. History", question: "What was the DUST BOWL?", answer: "Severe drought and dust storms in the Great Plains during the 1930s", explanation: "Caused mass migration to California. Worsened the Great Depression in rural areas." },
+            { id: 204, subject: "social", topic: "U.S. History", question: "What was D-DAY (June 6, 1944)?", answer: "Allied invasion of Nazi-occupied France at Normandy", explanation: "Largest amphibious invasion in history. Beginning of the end of WWII in Europe." },
+            { id: 205, subject: "social", topic: "U.S. History", question: "What was the VIETNAM WAR?", answer: "U.S. military involvement in Vietnam (1955-1975) to prevent communist takeover", explanation: "Highly controversial. First 'television war.' U.S. withdrew without achieving goals." },
+
+            // ==================== SOCIAL STUDIES - ECONOMICS (10 cards) ====================
+            { id: 206, subject: "social", topic: "Economics", question: "What is SUPPLY AND DEMAND?", answer: "Economic model: price is determined by relationship between supply and demand", explanation: "High demand + low supply = higher prices. Low demand + high supply = lower prices." },
+            { id: 207, subject: "social", topic: "Economics", question: "What is GROSS DOMESTIC PRODUCT (GDP)?", answer: "Total value of goods and services produced in a country in a year", explanation: "Main measure of economic health. Higher GDP generally means stronger economy." },
+            { id: 208, subject: "social", topic: "Economics", question: "What is INFLATION?", answer: "General increase in prices over time; decreases purchasing power", explanation: "If inflation is 3%, something costing $100 will cost $103 next year." },
+            { id: 209, subject: "social", topic: "Economics", question: "What is a MONOPOLY?", answer: "A market with a single seller controlling the entire supply", explanation: "Can lead to higher prices and less innovation due to lack of competition." },
+            { id: 210, subject: "social", topic: "Economics", question: "What is FISCAL POLICY?", answer: "Government decisions on spending and taxation", explanation: "Used to influence economy. Tax cuts stimulate spending; increased spending creates jobs." },
+            { id: 211, subject: "social", topic: "Economics", question: "What is MONETARY POLICY?", answer: "Central bank actions to control money supply and interest rates", explanation: "Federal Reserve sets interest rates. Lower rates encourage borrowing and spending." },
+            { id: 212, subject: "social", topic: "Economics", question: "What is the difference between RECESSION and DEPRESSION?", answer: "Recession: economic decline for 2+ quarters. Depression: severe, prolonged recession", explanation: "Depression involves much higher unemployment and greater GDP decline." },
+            { id: 213, subject: "social", topic: "Economics", question: "What is CAPITALISM?", answer: "Economic system where private individuals own and control businesses", explanation: "Free market; prices set by supply and demand. U.S. has a mixed capitalist economy." },
+            { id: 214, subject: "social", topic: "Economics", question: "What is SOCIALISM?", answer: "Economic system where government or community owns means of production", explanation: "Aims for more equal distribution of wealth. Various degrees exist worldwide." },
+            { id: 215, subject: "social", topic: "Economics", question: "What is OPPORTUNITY COST?", answer: "The value of the next best alternative when making a choice", explanation: "If you spend $20 on a book, the opportunity cost is what else you could have bought." },
+
+            // ==================== SOCIAL STUDIES - GEOGRAPHY (5 cards) ====================
+            { id: 216, subject: "social", topic: "Geography", question: "What is LATITUDE?", answer: "Horizontal lines measuring distance north or south of the equator", explanation: "Equator is 0°. North Pole is 90°N; South Pole is 90°S." },
+            { id: 217, subject: "social", topic: "Geography", question: "What is LONGITUDE?", answer: "Vertical lines measuring distance east or west of the Prime Meridian", explanation: "Prime Meridian (0°) passes through Greenwich, England. 180° is International Date Line." },
+            { id: 218, subject: "social", topic: "Geography", question: "What are the main CLIMATE ZONES?", answer: "Tropical (near equator), Temperate (middle latitudes), Polar (near poles)", explanation: "Climate is determined by latitude, altitude, ocean currents, and other factors." },
+            { id: 219, subject: "social", topic: "Geography", question: "What factors influence WHERE PEOPLE SETTLE?", answer: "Water access, climate, fertile land, resources, and transportation routes", explanation: "Most major cities developed near water (rivers, coasts) for trade and water supply." },
+            { id: 220, subject: "social", topic: "Geography", question: "What is URBANIZATION?", answer: "The movement of populations from rural areas to cities", explanation: "Driven by industrialization and economic opportunity. Most humans now live in urban areas." }
+        ];
+
+        let currentIndex = 0;
+        let filteredCards = [...flashcards];
+        let isFlipped = false;
+        let currentSubject = 'all';
+        let currentTopic = 'all';
+        let knownCards = new Set();
+        let reviewCards = new Set();
+        let mode = 'study';
+
+        // Initialize
+        function init() {
+            loadProgress();
+            updateCard();
+            updateStats();
+            updateTopicFilter();
+        }
+
+        // Filter by subject
+        function filterBySubject(subject) {
+            currentSubject = subject;
+            currentTopic = 'all';
+            
+            document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+            event.target.classList.add('active');
+            
+            applyFilters();
+            updateTopicFilter();
+        }
+
+        // Update topic filter buttons
+        function updateTopicFilter() {
+            const topicFilter = document.getElementById('topicFilter');
+            let topics = new Set(['all']);
+            
+            let subjectCards = currentSubject === 'all' ? flashcards : flashcards.filter(c => c.subject === currentSubject);
+            subjectCards.forEach(c => topics.add(c.topic));
+            
+            topicFilter.innerHTML = Array.from(topics).map(t => 
+                `<button class="topic-btn ${t === currentTopic ? 'active' : ''}" onclick="filterByTopic('${t}')">${t === 'all' ? 'All Topics' : t}</button>`
+            ).join('');
+        }
+
+        // Filter by topic
+        function filterByTopic(topic) {
+            currentTopic = topic;
+            
+            document.querySelectorAll('.topic-btn').forEach(t => t.classList.remove('active'));
+            event.target.classList.add('active');
+            
+            applyFilters();
+        }
+
+        // Apply all filters
+        function applyFilters() {
+            filteredCards = flashcards.filter(card => {
+                if (currentSubject !== 'all' && card.subject !== currentSubject) return false;
+                if (currentTopic !== 'all' && card.topic !== currentTopic) return false;
+                return true;
+            });
+            
+            currentIndex = 0;
+            isFlipped = false;
+            document.getElementById('flashcard').classList.remove('flipped');
+            updateCard();
+            updateStats();
+        }
+
+        // Search cards
+        function searchCards() {
+            const query = document.getElementById('searchInput').value.toLowerCase();
+            
+            if (query === '') {
+                applyFilters();
+                return;
+            }
+            
+            filteredCards = flashcards.filter(card => 
+                card.question.toLowerCase().includes(query) || 
+                card.answer.toLowerCase().includes(query) ||
+                card.topic.toLowerCase().includes(query)
+            );
+            
+            currentIndex = 0;
+            isFlipped = false;
+            document.getElementById('flashcard').classList.remove('flipped');
+            updateCard();
+            updateStats();
+        }
+
+        // Set study mode
+        function setMode(newMode) {
+            mode = newMode;
+            
+            document.querySelectorAll('.mode-btn').forEach(b => b.classList.remove('active'));
+            event.target.classList.add('active');
+            
+            if (mode === 'shuffle') {
+                shuffleCards();
+            }
+        }
+
+        // Shuffle cards
+        function shuffleCards() {
+            filteredCards = [...filteredCards].sort(() => Math.random() - 0.5);
+            currentIndex = 0;
+            isFlipped = false;
+            document.getElementById('flashcard').classList.remove('flipped');
+            updateCard();
+        }
+
+        // Update card display
+        function updateCard() {
+            if (filteredCards.length === 0) {
+                document.getElementById('cardQuestion').textContent = 'No cards found. Try different filters.';
+                document.getElementById('cardAnswer').textContent = '';
+                document.getElementById('cardExplanation').textContent = '';
+                return;
+            }
+            
+            const card = filteredCards[currentIndex];
+            const subjectNames = { rla: 'RLA', math: 'MATH', science: 'SCIENCE', social: 'SOCIAL STUDIES' };
+            
+            document.getElementById('cardCategory').textContent = `${subjectNames[card.subject]} - ${card.topic}`;
+            document.getElementById('cardCategory').className = `card-category ${card.subject}`;
+            document.getElementById('cardCategoryBack').textContent = `${subjectNames[card.subject]} - ${card.topic}`;
+            document.getElementById('cardCategoryBack').className = `card-category ${card.subject}`;
+            
+            document.getElementById('cardNumber').textContent = `${currentIndex + 1}/${filteredCards.length}`;
+            document.getElementById('cardNumberBack').textContent = `${currentIndex + 1}/${filteredCards.length}`;
+            
+            document.getElementById('cardQuestion').textContent = card.question;
+            document.getElementById('cardAnswer').textContent = card.answer;
+            document.getElementById('cardExplanation').textContent = card.explanation;
+            
+            updateProgress();
+        }
+
+        // Flip card
+        function flipCard() {
+            isFlipped = !isFlipped;
+            document.getElementById('flashcard').classList.toggle('flipped');
+        }
+
+        // Navigate
+        function nextCard() {
+            if (filteredCards.length === 0) return;
+            currentIndex = (currentIndex + 1) % filteredCards.length;
+            isFlipped = false;
+            document.getElementById('flashcard').classList.remove('flipped');
+            updateCard();
+        }
+
+        function previousCard() {
+            if (filteredCards.length === 0) return;
+            currentIndex = (currentIndex - 1 + filteredCards.length) % filteredCards.length;
+            isFlipped = false;
+            document.getElementById('flashcard').classList.remove('flipped');
+            updateCard();
+        }
+
+        // Mark card
+        function markCard(type) {
+            const cardId = filteredCards[currentIndex].id;
+            
+            if (type === 'known') {
+                knownCards.add(cardId);
+                reviewCards.delete(cardId);
+            } else if (type === 'review') {
+                reviewCards.add(cardId);
+                knownCards.delete(cardId);
+            }
+            
+            saveProgress();
+            updateStats();
+            nextCard();
+        }
+
+        // Update stats
+        function updateStats() {
+            document.getElementById('totalCards').textContent = filteredCards.length;
+            document.getElementById('knownCards').textContent = knownCards.size;
+            document.getElementById('reviewCards').textContent = reviewCards.size;
+            document.getElementById('remainingCards').textContent = 
+                filteredCards.length - knownCards.size - reviewCards.size;
+        }
+
+        // Update progress bar
+        function updateProgress() {
+            const progress = ((currentIndex + 1) / filteredCards.length) * 100;
+            document.getElementById('progressFill').style.width = `${progress}%`;
+            document.getElementById('progressText').textContent = 
+                `Card ${currentIndex + 1} of ${filteredCards.length}`;
+        }
+
+        // Save/Load progress
+        function saveProgress() {
+            localStorage.setItem('gedFlashcards', JSON.stringify({
+                known: Array.from(knownCards),
+                review: Array.from(reviewCards)
+            }));
+        }
+
+        function loadProgress() {
+            const saved = localStorage.getItem('gedFlashcards');
+            if (saved) {
+                const data = JSON.parse(saved);
+                knownCards = new Set(data.known || []);
+                reviewCards = new Set(data.review || []);
+            }
+        }
+
+        // Keyboard shortcuts
+        document.addEventListener('keydown', (e) => {
+            if (e.target.tagName === 'INPUT') return;
+            
+            switch(e.key) {
+                case ' ':
+                    e.preventDefault();
+                    flipCard();
+                    break;
+                case 'ArrowRight':
+                    nextCard();
+                    break;
+                case 'ArrowLeft':
+                    previousCard();
+                    break;
+                case '1':
+                    markCard('known');
+                    break;
+                case '2':
+                    markCard('review');
+                    break;
+            }
+        });
+
+        // Initialize on load
+        init();
+    </script>
+</body>
+</html>
